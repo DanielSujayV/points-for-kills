@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Points-for-kills</title>
+<style>
+        :root {
+            font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+            color:#17202a;
+            background:#f5f7fa;
+        }
+        * {
+            box-sizing:border-box;
+        }
+        body {
+            margin:0;
+        }
+        .app {
+            max-width:1050px;
+            margin:auto;
+            padding:28px 18px 50px;
+        }
+        header {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:20px;
+            margin-bottom:24px;
+        }
+        h1 {
+            margin:0;
+            font-size:28px;
+        }
+        h2 {
+            font-size:18px;
+            margin:0 0 14px;
+        }
+        .muted {
+            color:#687482;
+        }
+        .balance {
+            background:#17202a;
+            color:white;
+            border-radius:14px;
+            padding:14px 20px;
+            text-align:right;
+            min-width:150px;
+        }
+        .balance strong {
+            display:block;
+            font-size:25px;
+        }
+        .balance span {
+            font-size:12px;
+            color:#cbd2d9;
+        }
+        .grid {
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:18px;
+        }
+        .full-width {
+            grid-column:1 / -1;
+        }
+        .card {
+            background:white;
+            border:1px solid #e2e7ec;
+            border-radius:14px;
+            padding:18px;
+            box-shadow:0 3px 14px rgba(20,30,40,.04);
+        }
+        .objective {
+            display:grid;
+            grid-template-columns:1fr 90px 105px 34px;
+            gap:9px;
+            align-items:center;
+            margin-bottom:9px;
+        }
+        input,button {
+            font:inherit;
+        }
+        input {
+            width:100%;
+            padding:9px 10px;
+            border:1px solid #d7dde3;
+            border-radius:8px;
+            background:#fff;
+        }
+        button {
+            border:0;
+            border-radius:8px;
+            padding:9px 12px;
+            cursor:pointer;
+            background:#17202a;
+            color:white;
+        }
+        button.secondary {
+            background:#edf1f4;
+            color:#17202a;
+        }
+        .complete {
+            background:#246b45;
+        }
+        .redeem {
+            background:#8a4b20;
+        }
+        .danger {
+            background:#fff0f0;
+            color:#a12626;
+            padding:8px;
+        }
+        .add {
+            display:flex;
+            gap:8px;
+            margin-top:12px;
+        }
+        .add input {
+            flex:1;
+        }
+        .history {
+            max-height:390px;
+            overflow:auto;
+        }
+        .entry {
+            padding:10px 0;
+            border-bottom:1px solid #edf0f2;
+            display:flex;
+            justify-content:space-between;
+            gap:12px;
+        }
+        .entry strong {
+            color:#246b45;
+        }
+        .entry .spent {
+            color:#a14d26;
+        }
+        .report {
+            line-height:1.55;
+        }
+        .reportbox {
+            background:#f8fafb;
+            border-radius:10px;
+            padding:12px;
+        }
+        footer {
+            margin-top:18px;
+            font-size:12px;
+            color:#7a858f;
+        }
+        .grid {
+            grid-template-columns:1fr;
+        }
+        .objective {
+            grid-template-columns:1fr 80px 95px 34px;
+        }
+        .balance {
+            min-width:125px;
+        }
+        header {
+            align-items:flex-start;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header>
+            <div>
+                <h1>
+                    Points-for-kills
+                </h1>
+                <div class="muted">
+                    Personal objective and coin tracker
+                </div>
+            </div>
+            <div class="balance">
+                <strong id="balance">
+                    0
+                </strong>
+                <span>
+                    AVAILABLE COINS
+                </span>
+            </div>
+        </header>
+        <div class="grid">
+            <section class="card full-width">
+                <h2>
+                    Objectives
+                </h2>
+                <div id="objectives">
+                </div>
+                <div class="add">
+                    <input id="newName" placeholder="New objective">
+                    <input id="newCoins" type="number" min="0" value="10" style="max-width:90px">
+                    <button id="addBtn">
+                    Add
+                </button>
+            </div>
+        </section>
+        <section class="card full-width">
+            <h2>
+                Redeem
+            </h2>
+            <div id="redemptions">
+            </div>
+            <div class="add">
+                <input id="newRedemption" placeholder="New redemption">
+                <input id="newCost" type="number" min="0" value="25" style="max-width:90px">
+                <button id="addRedemptionBtn">
+                Add
+            </button>
+        </div>
+    </section>
+    <section class="card">
+        <h2>
+            Sunday report
+        </h2>
+        <div id="report" class="report">
+        </div>
+        <div class="add" style="margin-top:12px">
+            <input id="weeklyTarget" type="number" min="0" value="500" placeholder="Weekly coin target">
+            <button id="saveWeeklyTarget" class="secondary">
+            Set target
+        </button>
+    </div>
+    <button id="reportBtn" class="secondary" style="margin-top:8px">
+    Generate Sunday Report
+    </button>
+    </section>
+    <section class="card">
+        <h2>
+            History
+        </h2>
+        <div id="history" class="history">
+        </div>
+        <button id="clearHistory" class="danger" style="margin-top:12px">
+        Clear history
+    </button>
+    </section>
+    </div>
+    <footer>
+        All data is stored locally in this browser.
+    </footer>
+    </div>
+    <script>
+        const KEY="points-for-kills-v1";
+
+const defaultObjectives=[
+{id:crypto.randomUUID(),name:"LC Easy",coins:15},
+{id:crypto.randomUUID(),name:"LC Medium",coins:30},
+{id:crypto.randomUUID(),name:"LC Hard",coins:60},
+{id:crypto.randomUUID(),name:"CodeChef question",coins:10},
+{id:crypto.randomUUID(),name:"SQL Query",coins:5},
+{id:crypto.randomUUID(),name:"Mock Interview",coins:100}
+];
+
+const defaultRedemptions=[
+{id:crypto.randomUUID(),name:"10 min YouTube video",cost:100},
+{id:crypto.randomUUID(),name:"22 min video",cost:50},
+{id:crypto.randomUUID(),name:"Reading news",cost:25},
+{id:crypto.randomUUID(),name:"1 hour video",cost:500}
+];
+
+let state=JSON.parse(localStorage.getItem(KEY)||"null");
+
+if(!state){
+state={objectives:defaultObjectives,redemptions:defaultRedemptions,history:[],redemptionHistory:[]};
+}else{
+state.objectives ||= [];
+state.history ||= [];
+state.redemptions ||= defaultRedemptions;
+state.redemptionHistory ||= [];
+}
+
+function esc(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+}
+
+function earnedCoins(){
+return state.history.reduce((sum,e)=>sum+Number(e.coins),0);
+}
+
+function redeemedCoins(){
+return state.redemptionHistory.reduce((sum,e)=>sum+Number(e.cost),0);
+}
+
+function availableCoins(){
+return earnedCoins()-redeemedCoins();
+}
+
+function save(){
+localStorage.setItem(KEY,JSON.stringify(state));
+render();
+}
+
+  function render(){
+                document.getElementById("balance").textContent=availableCoins().toLocaleString();
+
+                document.getElementById("objectives").innerHTML=state.objectives.map(o=>`
+                <div class="objective">
+                <input data-name="${o.id}" value="${esc(o.name)}">
+                <input data-coins="${o.id}" type="number" min="0" value="${Number(o.coins)||0}">
+                <button class="complete" data-complete="${o.id}">Complete</button>
+                <button class="danger" data-delete="${o.id}" title="Delete">×</button>
+                </div>`).join("");
+
+                document.querySelectorAll("[data-name]").forEach(x=>x.onchange=()=>{
+                    const o=state.objectives.find(o=>o.id===x.dataset.name);
+                    if(o){o.name=x.value.trim()||"Unnamed objective";save();}
+                });
+
+                document.querySelectorAll("[data-coins]").forEach(x=>x.onchange=()=>{
+                    const o=state.objectives.find(o=>o.id===x.dataset.coins);
+                    if(o){o.coins=Math.max(0,Number(x.value)||0);save();}
+                });
+
+                document.querySelectorAll("[data-complete]").forEach(x=>x.onclick=()=>complete(x.dataset.complete));
+
+                document.querySelectorAll("[data-delete]").forEach(x=>x.onclick=()=>{
+                    if(confirm("Delete this objective?")){
+                        state.objectives=state.objectives.filter(o=>o.id!==x.dataset.delete);
+                        save();
+                    }
+                });
+
+                document.getElementById("redemptions").innerHTML=state.redemptions.map(r=>`
+                <div class="objective">
+                <input data-rname="${r.id}" value="${esc(r.name)}">
+                <input data-cost="${r.id}" type="number" min="0" value="${Number(r.cost)||0}">
+                <button class="redeem" data-redeem="${r.id}">Redeem</button>
+                <button class="danger" data-rdelete="${r.id}" title="Delete">×</button>
+                </div>`).join("");
+
+                document.querySelectorAll("[data-rname]").forEach(x=>x.onchange=()=>{
+                    const r=state.redemptions.find(r=>r.id===x.dataset.rname);
+                    if(r){r.name=x.value.trim()||"Unnamed redemption";save();}
+                });
+
+                document.querySelectorAll("[data-cost]").forEach(x=>x.onchange=()=>{
+                    const r=state.redemptions.find(r=>r.id===x.dataset.cost);
+                    if(r){r.cost=Math.max(0,Number(x.value)||0);save();}
+                });
+
+                document.querySelectorAll("[data-redeem]").forEach(x=>x.onclick=()=>redeem(x.dataset.redeem));
+
+                document.querySelectorAll("[data-rdelete]").forEach(x=>x.onclick=()=>{
+                    if(confirm("Delete this redemption?")){
+                        state.redemptions=state.redemptions.filter(r=>r.id!==x.dataset.rdelete);
+                        save();
+                    }
+                });
+
+                const allHistory=[
+                ...state.history.map(e=>({name:e.name,amount:Number(e.coins),time:e.time,type:"earned"})),
+                ...state.redemptionHistory.map(e=>({name:e.name,amount:Number(e.cost),time:e.time,type:"spent"}))
+            ].sort((a,b)=>new Date(b.time)-new Date(a.time));
+
+            document.getElementById("history").innerHTML=allHistory.length
+            ?allHistory.map(e=>`
+            <div class="entry">
+            <div><b>${esc(e.name)}</b><div class="muted">${new Date(e.time).toLocaleString()}</div></div>
+            <strong class="${e.type==="spent"?"spent":""}">${e.type==="spent"?"−":"+"}${e.amount}</strong>
+            </div>`).join("")
+            :"<div class='muted'>No activity yet.</div>";
+
+            renderReport();
+        }
+
+        function complete(id){
+            const o=state.objectives.find(o=>o.id===id);
+            if(!o)return;
+            state.history.push({
+                name:o.name,
+                coins:Number(o.coins)||0,
+                time:new Date().toISOString()
+            });
+            save();
+        }
+
+        function redeem(id){
+            const r=state.redemptions.find(r=>r.id===id);
+            if(!r)return;
+
+            const cost=Math.max(0,Number(r.cost)||0);
+            const balance=availableCoins();
+
+            if(cost>balance){
+                alert("Not enough coins. You have "+balance+" available, but this redemption costs "+cost+".");
+                return;
+            }
+
+            state.redemptionHistory.push({
+                name:r.name,
+                cost:cost,
+                time:new Date().toISOString()
+            });
+
+            save();
+        }
+
+        function addObjective(){
+            const name=document.getElementById("newName").value.trim();
+            const coins=Math.max(0,Number(document.getElementById("newCoins").value)||0);
+            if(!name)return;
+            state.objectives.push({id:crypto.randomUUID(),name,coins});
+            document.getElementById("newName").value="";
+            save();
+        }
+
+        function addRedemption(){
+            const name=document.getElementById("newRedemption").value.trim();
+            const cost=Math.max(0,Number(document.getElementById("newCost").value)||0);
+            if(!name)return;
+            state.redemptions.push({id:crypto.randomUUID(),name,cost});
+            document.getElementById("newRedemption").value="";
+            save();
+        }
+
+        function weekStart(d){
+            d=new Date(d);
+            const day=d.getDay();
+            d.setHours(0,0,0,0);
+            d.setDate(d.getDate()-(day===0?6:day-1));
+            return d;
+        }
+
+        function getCurrentWeekData(){
+            const start=weekStart(new Date());
+            const end=new Date(start);
+            end.setDate(end.getDate()+7);
+
+            const earned=state.history.filter(e=>{
+                const t=new Date(e.time); return t>=start&&t<end;
+            });
+            const spent=state.redemptionHistory.filter(e=>{
+                const t=new Date(e.time); return t>=start&&t<end;
+            });
+
+            return {start,end,earned,spent};
+        }
+
+        function renderReport(){
+            const {start,earned,spent}=getCurrentWeekData();
+
+            const earnedTotal=earned.reduce((a,e)=>a+Number(e.coins),0);
+            const spentTotal=spent.reduce((a,e)=>a+Number(e.cost),0);
+            const target=Number(state.weeklyTarget)||0;
+            const targetPercent=target>0?Math.min(100,Math.round(earnedTotal/target*100)):0;
+
+            const objectiveCounts={};
+            const objectiveCoins={};
+            earned.forEach(e=>{
+                objectiveCounts[e.name]=(objectiveCounts[e.name]||0)+1;
+                objectiveCoins[e.name]=(objectiveCoins[e.name]||0)+Number(e.coins);
+            });
+
+            const topObjectives=Object.entries(objectiveCoins)
+            .sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+            const redemptionCounts={};
+            const redemptionCoins={};
+            spent.forEach(e=>{
+                redemptionCounts[e.name]=(redemptionCounts[e.name]||0)+1;
+                redemptionCoins[e.name]=(redemptionCoins[e.name]||0)+Number(e.cost);
+            });
+
+            const topRedemptions=Object.entries(redemptionCoins)
+            .sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+            // Objectives that have not been completed at all during the current week.
+            const coveredNames=new Set(earned.map(e=>e.name));
+            const notCovered=state.objectives.filter(o=>!coveredNames.has(o.name));
+
+            // Suggest next-week priorities using a simple, transparent rule:
+            // 1) uncovered objectives first;
+            // 2) among covered objectives, prefer the highest-value targets that were attacked least.
+            const countsForPriority={};
+            earned.forEach(e=>countsForPriority[e.name]=(countsForPriority[e.name]||0)+1);
+            const priority=[...state.objectives]
+            .sort((a,b)=>{
+                const ac=countsForPriority[a.name]||0, bc=countsForPriority[b.name]||0;
+                if(ac===0&&bc!==0)return -1;
+                if(bc===0&&ac!==0)return 1;
+                if(ac!==bc)return ac-bc;
+                return Number(b.coins)-Number(a.coins);
+            }).slice(0,5);
+
+            document.getElementById("weeklyTarget").value=target;
+
+            document.getElementById("report").innerHTML=`
+            <div class="reportbox">
+            <b>Current week</b><br>
+            ${start.toLocaleDateString()} – ${new Date(start.getTime()+6*86400000).toLocaleDateString()}<br><br>
+
+            <b>Weekly target</b><br>
+            ${earnedTotal} / ${target} coins (${targetPercent}%)<br><br>
+
+            <b>Battle results</b><br>
+            ${earned.length} objectives completed<br>
+            <b>${earnedTotal}</b> coins earned<br>
+            <b>${spentTotal}</b> coins redeemed<br>
+            <b>Net change: ${earnedTotal-spentTotal} coins</b>
+
+            ${topObjectives.length?`
+            <br><br><b>Best-performing objectives</b><br>
+            ${topObjectives.map(x=>`${esc(x[0])} — +${x[1]} coins`).join("<br>")}`:""}
+
+            ${topRedemptions.length?`
+            <br><br><b>Redemption patterns</b><br>
+            ${topRedemptions.map(x=>`${esc(x[0])} — ${x[1]} coins spent`).join("<br>")}`:""}
+
+            ${notCovered.length?`
+            <br><br><b>Not covered this week</b><br>
+            ${notCovered.map(o=>`${esc(o.name)} — worth ${Number(o.coins)||0} coins`).join("<br>")}`
+            :" <br><br><b>Coverage</b><br>Every objective was attacked at least once this week."}
+
+            ${priority.length?`
+            <br><br><b>Suggested priorities for next week</b><br>
+            ${priority.map((o,i)=>`${i+1}. ${esc(o.name)} — ${Number(o.coins)||0} coins`).join("<br>")}`:""}
+            </div>`;
+        }
+
+
+        document.getElementById("addBtn").onclick=addObjective;
+        document.getElementById("newName").onkeydown=e=>{if(e.key==="Enter")addObjective()};
+        document.getElementById("addRedemptionBtn").onclick=addRedemption;
+        document.getElementById("newRedemption").onkeydown=e=>{if(e.key==="Enter")addRedemption()};
+        document.getElementById("saveWeeklyTarget").onclick=()=>{
+            const value=Math.max(0,Number(document.getElementById("weeklyTarget").value)||0);
+            state.weeklyTarget=value;
+            save();
+        };
+
+        document.getElementById("reportBtn").onclick=()=>{
+            renderReport();
+            const button=document.getElementById("reportBtn");
+            const original=button.textContent;
+            button.textContent="Report generated";
+            setTimeout(()=>button.textContent=original,1500);
+        };
+
+        document.getElementById("clearHistory").onclick=()=>{
+            if(confirm("Clear all activity and reset your available coin balance to zero?")){
+                state.history=[];
+                state.redemptionHistory=[];
+                save();
+            }
+        };
+
+        render();
+    </script>
+    </body>
+    </html>
